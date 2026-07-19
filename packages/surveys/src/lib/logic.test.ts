@@ -875,6 +875,74 @@ describe("Survey Logic", () => {
       ).toBe(true);
     });
 
+    test("evaluates equals/doesNotEqual for single-selection multi-choice answers", () => {
+      // A MultipleChoiceMulti answer is stored as an array, even with a single selection.
+      const singleSelectionData: TResponseData = { ...mockData, q4: ["Option 1"] };
+
+      const equalsMatchCondition: TConditionGroup = {
+        id: "group1",
+        connector: "and",
+        conditions: [
+          {
+            id: "condition1",
+            operator: "equals",
+            leftOperand: { type: "element", value: "q4" },
+            rightOperand: { type: "static", value: "opt1" },
+          },
+        ],
+      };
+      expect(
+        evaluateLogic(mockSurvey, singleSelectionData, mockVariablesData, equalsMatchCondition, "default")
+      ).toBe(true);
+
+      // doesNotEqual must be the proper inverse of equals: when the single selected option
+      // matches the value, the condition should be false (regression test for #8527).
+      const doesNotEqualMatchCondition: TConditionGroup = {
+        id: "group2",
+        connector: "and",
+        conditions: [
+          {
+            id: "condition2",
+            operator: "doesNotEqual",
+            leftOperand: { type: "element", value: "q4" },
+            rightOperand: { type: "static", value: "opt1" },
+          },
+        ],
+      };
+      expect(
+        evaluateLogic(
+          mockSurvey,
+          singleSelectionData,
+          mockVariablesData,
+          doesNotEqualMatchCondition,
+          "default"
+        )
+      ).toBe(false);
+
+      // When the single selected option does not match, doesNotEqual should be true.
+      const doesNotEqualNoMatchCondition: TConditionGroup = {
+        id: "group3",
+        connector: "and",
+        conditions: [
+          {
+            id: "condition3",
+            operator: "doesNotEqual",
+            leftOperand: { type: "element", value: "q4" },
+            rightOperand: { type: "static", value: "opt2" },
+          },
+        ],
+      };
+      expect(
+        evaluateLogic(
+          mockSurvey,
+          singleSelectionData,
+          mockVariablesData,
+          doesNotEqualNoMatchCondition,
+          "default"
+        )
+      ).toBe(true);
+    });
+
     test("evaluates special state operators", () => {
       // Tests for isSubmitted, isSkipped, etc.
       const isSubmittedCondition: TConditionGroup = {

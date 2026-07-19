@@ -329,12 +329,16 @@ const evaluateSingleCondition = (
           }
         }
 
-        return (
+        // Mirror the "equals" case exactly so the two operators stay proper inverses.
+        // A single-selection array (e.g. a MultipleChoiceMulti answer with one choice) is
+        // never strictly equal to the string rightOperand, so `leftValue !== rightValue`
+        // alone would always be true even when the selected option matches the value.
+        return !(
           (Array.isArray(leftValue) &&
             leftValue.length === 1 &&
             typeof rightValue === "string" &&
-            !leftValue.includes(rightValue)) ||
-          leftValue !== rightValue
+            leftValue.includes(rightValue)) ||
+          leftValue === rightValue
         );
       case "contains":
         return String(leftValue).includes(String(rightValue));
